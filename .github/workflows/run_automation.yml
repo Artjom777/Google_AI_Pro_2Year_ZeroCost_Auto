@@ -1,0 +1,78 @@
+name: Run Google AI Pro Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_step:
+        description: "Step to start from (1-5)"
+        required: false
+        default: "1"
+        type: string
+      target_region:
+        description: "Target region (e.g. US)"
+        required: false
+        default: "US"
+        type: string
+      target_plan:
+        description: "Target plan (e.g. pro_2year_zero)"
+        required: false
+        default: "pro_2year_zero"
+        type: string
+      headless:
+        description: "Run Chrome in headless mode (true/false)"
+        required: false
+        default: "false"
+        type: boolean
+
+jobs:
+  run-automation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run automation
+        env:
+          START_STEP: ${{ inputs.start_step }}
+          TARGET_REGION: ${{ inputs.target_region }}
+          TARGET_PLAN: ${{ inputs.target_plan }}
+          HEADLESS: ${{ inputs.headless }}
+          CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
+          ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
+          GOOGLE_EMAIL: ${{ secrets.GOOGLE_EMAIL }}
+          GOOGLE_PASSWORD: ${{ secrets.GOOGLE_PASSWORD }}
+          GOOGLE_TOTP_SECRET: ${{ secrets.GOOGLE_TOTP_SECRET }}
+          ACCOUNT_PROXY: ${{ secrets.ACCOUNT_PROXY }}
+          PROXY_TEMPLATE: ${{ secrets.PROXY_TEMPLATE }}
+          CARD_NUMBER: ${{ secrets.CARD_NUMBER }}
+          CARD_EXP_MONTH: ${{ secrets.CARD_EXP_MONTH }}
+          CARD_EXP_YEAR: ${{ secrets.CARD_EXP_YEAR }}
+          CARD_CVC: ${{ secrets.CARD_CVC }}
+          CARD_HOLDER: ${{ secrets.CARD_HOLDER }}
+          CARD_ADDRESS_LINE1: ${{ secrets.CARD_ADDRESS_LINE1 }}
+          CARD_POSTAL_CODE: ${{ secrets.CARD_POSTAL_CODE }}
+          CARD_LOCALITY: ${{ secrets.CARD_LOCALITY }}
+          CARD_PROVINCE: ${{ secrets.CARD_PROVINCE }}
+          AUTO_CANCEL: ${{ secrets.AUTO_CANCEL }}
+        run: |
+          xvfb-run --auto-servernum --server-args="-screen 0 1440x960x24" python run_ci.py
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
