@@ -3,6 +3,51 @@ name: Run Google AI Pro Automation
 on:
   workflow_dispatch:
     inputs:
+      google_email:
+        description: "Google Email"
+        required: false
+        default: ""
+        type: string
+      google_password:
+        description: "Google Password"
+        required: false
+        default: ""
+        type: string
+      google_totp_secret:
+        description: "Google 2FA TOTP Secret (optional)"
+        required: false
+        default: ""
+        type: string
+      card_number:
+        description: "Card Number"
+        required: false
+        default: ""
+        type: string
+      card_exp_month:
+        description: "Card Exp Month (MM)"
+        required: false
+        default: ""
+        type: string
+      card_exp_year:
+        description: "Card Exp Year (YY or YYYY)"
+        required: false
+        default: ""
+        type: string
+      card_cvc:
+        description: "Card CVC"
+        required: false
+        default: ""
+        type: string
+      card_holder:
+        description: "Card Holder Name"
+        required: false
+        default: ""
+        type: string
+      proxy:
+        description: "Proxy (optional, e.g. http://user:pass@host:port)"
+        required: false
+        default: ""
+        type: string
       start_step:
         description: "Step to start from (1-5)"
         required: false
@@ -51,16 +96,16 @@ jobs:
           HEADLESS: ${{ inputs.headless }}
           CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
           ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
-          GOOGLE_EMAIL: ${{ secrets.GOOGLE_EMAIL }}
-          GOOGLE_PASSWORD: ${{ secrets.GOOGLE_PASSWORD }}
-          GOOGLE_TOTP_SECRET: ${{ secrets.GOOGLE_TOTP_SECRET }}
-          ACCOUNT_PROXY: ${{ secrets.ACCOUNT_PROXY }}
+          GOOGLE_EMAIL: ${{ inputs.google_email || secrets.GOOGLE_EMAIL }}
+          GOOGLE_PASSWORD: ${{ inputs.google_password || secrets.GOOGLE_PASSWORD }}
+          GOOGLE_TOTP_SECRET: ${{ inputs.google_totp_secret || secrets.GOOGLE_TOTP_SECRET }}
+          ACCOUNT_PROXY: ${{ inputs.proxy || secrets.ACCOUNT_PROXY }}
           PROXY_TEMPLATE: ${{ secrets.PROXY_TEMPLATE }}
-          CARD_NUMBER: ${{ secrets.CARD_NUMBER }}
-          CARD_EXP_MONTH: ${{ secrets.CARD_EXP_MONTH }}
-          CARD_EXP_YEAR: ${{ secrets.CARD_EXP_YEAR }}
-          CARD_CVC: ${{ secrets.CARD_CVC }}
-          CARD_HOLDER: ${{ secrets.CARD_HOLDER }}
+          CARD_NUMBER: ${{ inputs.card_number || secrets.CARD_NUMBER }}
+          CARD_EXP_MONTH: ${{ inputs.card_exp_month || secrets.CARD_EXP_MONTH }}
+          CARD_EXP_YEAR: ${{ inputs.card_exp_year || secrets.CARD_EXP_YEAR }}
+          CARD_CVC: ${{ inputs.card_cvc || secrets.CARD_CVC }}
+          CARD_HOLDER: ${{ inputs.card_holder || secrets.CARD_HOLDER }}
           CARD_ADDRESS_LINE1: ${{ secrets.CARD_ADDRESS_LINE1 }}
           CARD_POSTAL_CODE: ${{ secrets.CARD_POSTAL_CODE }}
           CARD_LOCALITY: ${{ secrets.CARD_LOCALITY }}
